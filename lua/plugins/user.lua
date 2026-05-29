@@ -3,6 +3,27 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function() vim.b.copilot_enabled = false end,
 })
 
+local function listed_buffer_count()
+  return #vim.tbl_filter(function(bufnr) return vim.bo[bufnr].buflisted end, vim.api.nvim_list_bufs())
+end
+
+local function write_and_close_buffer()
+  if listed_buffer_count() <= 1 then
+    vim.cmd.x()
+    return
+  end
+
+  if vim.bo.modified then vim.cmd.write() end
+  vim.cmd.bdelete()
+end
+
+vim.api.nvim_create_user_command("WriteAndCloseBuffer", write_and_close_buffer, {})
+vim.cmd.cnoreabbrev {
+  "<expr>",
+  "x",
+  [[getcmdtype() == ':' && getcmdline() ==# 'x' ? 'WriteAndCloseBuffer' : 'x']],
+}
+
 if true then
   return {
     "L3MON4D3/LuaSnip",

@@ -11,5 +11,6 @@ return {
   { import = "astrocommunity.recipes.picker-lsp-mappings" },
   -- import/override with your plugins folder
   { import = "astrocommunity.pack.python" },
+  { import = "astrocommunity.pack.rust" },
   -- { import = "astrocommunity.completion.copilot-lua-cmp" },
 }
