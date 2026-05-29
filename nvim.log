@@ -1,0 +1,10 @@
+WRN 2026-05-28T20:46:32.477 ?.38842    server_start:197: Failed to start server: operation not permitted: /var/folders/_g/s_njhgxn66q7yrvv5kyj46nm0000gn/T/nvim.ct/UOPlL4/nvim.38842.0
+WRN 2026-05-28T20:47:09.901 ?.39174    server_start:197: Failed to start server: operation not permitted: /var/folders/_g/s_njhgxn66q7yrvv5kyj46nm0000gn/T/nvim.ct/IX6bVT/nvim.39174.0
+WRN 2026-05-28T20:49:51.075 ?.41183    server_start:197: Failed to start server: operation not permitted: /var/folders/_g/s_njhgxn66q7yrvv5kyj46nm0000gn/T/nvim.ct/hfYequ/nvim.41183.0
+WRN 2026-05-28T20:52:14.827 ?.42501    server_start:197: Failed to start server: operation not permitted: /var/folders/_g/s_njhgxn66q7yrvv5kyj46nm0000gn/T/nvim.ct/TyPDQR/nvim.42501.0
+WRN 2026-05-28T20:52:14.828 ?.42502    server_start:197: Failed to start server: operation not permitted: /var/folders/_g/s_njhgxn66q7yrvv5kyj46nm0000gn/T/nvim.ct/LxySRF/nvim.42502.0
+WRN 2026-05-28T20:52:14.857 ?.42519    server_start:197: Failed to start server: operation not permitted: /var/folders/_g/s_njhgxn66q7yrvv5kyj46nm0000gn/T/nvim.ct/rjCjoI/nvim.42519.0
+WRN 2026-05-28T20:52:38.704 ?.42556    server_start:197: Failed to start server: operation not permitted: /var/folders/_g/s_njhgxn66q7yrvv5kyj46nm0000gn/T/nvim.ct/xYutMM/nvim.42556.0
+WRN 2026-05-28T20:54:30.536 ?.42760    server_start:197: Failed to start server: operation not permitted: /var/folders/_g/s_njhgxn66q7yrvv5kyj46nm0000gn/T/nvim.ct/QW3nUk/nvim.42760.0
+WRN 2026-05-28T20:58:21.289 ?.49354    server_start:197: Failed to start server: operation not permitted: /var/folders/_g/s_njhgxn66q7yrvv5kyj46nm0000gn/T/nvim.ct/ehiOV2/nvim.49354.0
+WRN 2026-05-28T20:59:54.060 ?.52298    server_start:197: Failed to start server: operation not permitted: /var/folders/_g/s_njhgxn66q7yrvv5kyj46nm0000gn/T/nvim.ct/bGziUe/nvim.52298.0
