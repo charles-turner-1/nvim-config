@@ -31,3 +31,5 @@ require("lazy").setup({
     },
   },
 } --[[@as LazyConfig]])
+
+require "polish"
