@@ -52,6 +52,10 @@ return {
       -- the key is the server that is being setup with `lspconfig`
       -- rust_analyzer = false, -- setting a handler to false will disable the set up of that language server
       -- pyright = function(_, opts) require("lspconfig").pyright.setup(opts) end -- or a custom handler function can be passed
+
+      -- `astrocommunity.pack.python` provides basedpyright; pyright is still installed in
+      -- Mason and would otherwise attach alongside it, duplicating every definition/reference
+      pyright = false,
     },
     -- Configure buffer local auto commands to add when attaching a language server
     autocmds = {
