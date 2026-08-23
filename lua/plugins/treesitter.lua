@@ -7,6 +7,10 @@ return {
     ensure_installed = {
       "lua",
       "vim",
+      "javascript",
+      "typescript",
+      "tsx",
+      "vue",
       -- add more arguments for adding more treesitter parsers
     },
   },

@@ -12,5 +12,6 @@ return {
   -- import/override with your plugins folder
   { import = "astrocommunity.pack.python" },
   { import = "astrocommunity.pack.rust" },
+  { import = "astrocommunity.pack.vue" },
   -- { import = "astrocommunity.completion.copilot-lua-cmp" },
 }
