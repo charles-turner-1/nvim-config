@@ -61,6 +61,16 @@ vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]], { desc = "Yank to system clip
 -- vim.keymap.set("n", "<leader>fmp", ":silent !black %<cr>")
 --
 vim.keymap.set("n", "<leader>cd", ":cd %:p:h<cr>:pwd<cr>")
+
+vim.api.nvim_create_user_command(
+  "GitReview",
+  function(opts) require("review_mode").toggle(opts.args ~= "" and opts.args or nil) end,
+  {
+    nargs = "?",
+    desc = "Toggle PR-base Git gutters",
+  }
+)
+vim.keymap.set("n", "<leader>grv", "<Cmd>GitReview<CR>", { desc = "Toggle Git review mode" })
 --
 -- -- Increment & Decrement numbers
 vim.keymap.set("n", "++", "<c-a>", { desc = "Increment number" })
