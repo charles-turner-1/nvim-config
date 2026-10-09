@@ -9,6 +9,7 @@ return {
   "AstroNvim/astrocommunity",
   { import = "astrocommunity.pack.lua" },
   { import = "astrocommunity.recipes.picker-lsp-mappings" },
+  { import = "astrocommunity.test.neotest" },
   -- import/override with your plugins folder
   { import = "astrocommunity.pack.python" },
   { import = "astrocommunity.pack.rust" },

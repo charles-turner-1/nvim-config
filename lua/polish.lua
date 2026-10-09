@@ -55,6 +55,48 @@ vim.keymap.set("n", "<C-l>", ":vertical resize +5<CR>", { desc = "Resize window 
 --
 -- -- yank to clipboard
 vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]], { desc = "Yank to system clipboard" })
+
+local function diagnostic_under_cursor()
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  local diagnostics = vim.diagnostic.get(0, { lnum = cursor[1] - 1 })
+  local col = cursor[2]
+
+  for _, diagnostic in ipairs(diagnostics) do
+    if col >= diagnostic.col and col < (diagnostic.end_col or diagnostic.col + 1) then
+      return diagnostic
+    end
+  end
+
+  return diagnostics[1]
+end
+
+vim.keymap.set("n", "]do", function()
+  if not vim.diagnostic.open_float { scope = "cursor" } then
+    vim.diagnostic.open_float { scope = "line" }
+  end
+end, { desc = "Show diagnostic under cursor" })
+
+vim.keymap.set("n", "]dy", function()
+  local diagnostic = diagnostic_under_cursor()
+  if not diagnostic then
+    vim.notify("No diagnostic on this line", vim.log.levels.INFO)
+    return
+  end
+
+  vim.fn.setreg('"', diagnostic.message)
+  vim.fn.setreg("+", diagnostic.message)
+  vim.notify("Diagnostic message yanked", vim.log.levels.INFO)
+end, { desc = "Yank diagnostic under cursor" })
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  desc = "Use gh for Rust hover",
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if client and client.name == "rust-analyzer" then
+      vim.keymap.set("n", "gh", vim.lsp.buf.hover, { buffer = args.buf, desc = "Hover symbol details" })
+    end
+  end,
+})
 --
 --
 -- -- black python formatting
