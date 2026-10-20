@@ -20,8 +20,8 @@ local function focus_terminal()
     end
   end
 
-  vim.cmd.botright "vsplit"
-  vim.cmd.vertical.resize(80)
+  vim.cmd "botright vsplit"
+  vim.cmd "vertical resize 80"
   vim.cmd.terminal()
   vim.cmd.startinsert()
 end
@@ -44,6 +44,16 @@ vim.keymap.set({ "n", "t" }, "<Esc><C-t>", focus_terminal, { desc = "Focus termi
 vim.keymap.set({ "n", "t" }, "<Esc><C-e>", focus_editor, { desc = "Focus editor" })
 vim.keymap.set({ "n", "t" }, "<Esc>[116;7u", focus_terminal, { desc = "Focus terminal" })
 vim.keymap.set({ "n", "t" }, "<Esc>[101;7u", focus_editor, { desc = "Focus editor" })
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "python",
+  callback = function(args)
+    vim.keymap.set("n", "<leader>tr", function() require("run_test").run() end, {
+      buffer = args.buf,
+      desc = "Run pytest test under cursor in terminal",
+    })
+  end,
+})
 
 vim.keymap.set("n", "<C-k>", ":resize -5<CR>", { desc = "Resize window up" })
 vim.keymap.set("n", "<C-j>", ":resize +5<CR>", { desc = "Resize window down" })
