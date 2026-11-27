@@ -46,11 +46,19 @@ vim.keymap.set({ "n", "t" }, "<Esc>[116;7u", focus_terminal, { desc = "Focus ter
 vim.keymap.set({ "n", "t" }, "<Esc>[101;7u", focus_editor, { desc = "Focus editor" })
 
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = "python",
+  pattern = { "python", "rust" },
   callback = function(args)
-    vim.keymap.set("n", "<leader>tr", function() require("run_test").run() end, {
+    local rust = vim.bo[args.buf].filetype == "rust"
+    vim.keymap.set("n", "<leader>tr", function()
+      if rust then
+        vim.cmd.update()
+        vim.cmd.RustLsp "run"
+      else
+        require("run_test").run()
+      end
+    end, {
       buffer = args.buf,
-      desc = "Run pytest test under cursor in terminal",
+      desc = rust and "Run Rust test under cursor in terminal" or "Run pytest test under cursor in terminal",
     })
   end,
 })
@@ -68,16 +76,23 @@ vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]], { desc = "Yank to system clip
 
 local function diagnostic_under_cursor()
   local cursor = vim.api.nvim_win_get_cursor(0)
-  local diagnostics = vim.diagnostic.get(0, { lnum = cursor[1] - 1 })
-  local col = cursor[2]
+  local row, col = cursor[1] - 1, cursor[2]
+  local fallback
 
-  for _, diagnostic in ipairs(diagnostics) do
-    if col >= diagnostic.col and col < (diagnostic.end_col or diagnostic.col + 1) then
-      return diagnostic
+  for _, diagnostic in ipairs(vim.diagnostic.get(0)) do
+    local last_row = diagnostic.end_lnum or diagnostic.lnum
+    local end_col = diagnostic.end_col or diagnostic.col + 1
+    local on_line = row >= diagnostic.lnum and row <= last_row
+      and not (last_row > diagnostic.lnum and row == last_row and end_col == 0)
+    if on_line then
+      fallback = fallback or diagnostic
+      if (row > diagnostic.lnum or col >= diagnostic.col) and (row < last_row or col < end_col) then
+        return diagnostic
+      end
     end
   end
 
-  return diagnostics[1]
+  return fallback
 end
 
 vim.keymap.set("n", "]do", function()
@@ -86,7 +101,7 @@ vim.keymap.set("n", "]do", function()
   end
 end, { desc = "Show diagnostic under cursor" })
 
-vim.keymap.set("n", "]dy", function()
+local function yank_diagnostic()
   local diagnostic = diagnostic_under_cursor()
   if not diagnostic then
     vim.notify("No diagnostic on this line", vim.log.levels.INFO)
@@ -96,14 +111,52 @@ vim.keymap.set("n", "]dy", function()
   vim.fn.setreg('"', diagnostic.message)
   vim.fn.setreg("+", diagnostic.message)
   vim.notify("Diagnostic message yanked", vim.log.levels.INFO)
-end, { desc = "Yank diagnostic under cursor" })
+end
+
+vim.keymap.set("n", "[dy", yank_diagnostic, { desc = "Yank diagnostic under cursor" })
+vim.keymap.set("n", "]dy", yank_diagnostic, { desc = "Yank diagnostic under cursor" })
+
+local function yank_diagnostic_context()
+  local diagnostic = diagnostic_under_cursor()
+  if not diagnostic then
+    vim.notify("No diagnostic on this line", vim.log.levels.INFO)
+    return
+  end
+
+  local file = vim.api.nvim_buf_get_name(0)
+  local root = vim.fs.root(file, ".git") or vim.fn.getcwd()
+  local path = vim.fs.relpath(root, file) or file
+  local first = diagnostic.lnum + 1
+  local last = (diagnostic.end_lnum or diagnostic.lnum) + 1
+  -- Diagnostic ranges exclude their end position.
+  if last > first and diagnostic.end_col == 0 then last = last - 1 end
+  last = math.min(last, vim.api.nvim_buf_line_count(0))
+  local ref = "@" .. path .. "#L" .. first .. (last > first and "-" .. last or "")
+  local details = {}
+  if diagnostic.source then table.insert(details, diagnostic.source) end
+  if diagnostic.code then table.insert(details, tostring(diagnostic.code)) end
+  local label = "Diagnostic" .. (#details > 0 and " (" .. table.concat(details, ", ") .. ")" or "") .. ":"
+  local lines = vim.api.nvim_buf_get_lines(0, first - 1, last, false)
+  local context = table.concat({ ref, "", label, diagnostic.message, "", "```" .. vim.bo.filetype,
+    table.concat(lines, "\n"), "```" }, "\n")
+
+  vim.fn.setreg('"', context)
+  vim.fn.setreg("+", context)
+  vim.notify("Diagnostic and source context yanked", vim.log.levels.INFO)
+end
+
+vim.keymap.set("n", "[dc", yank_diagnostic_context, { desc = "Yank diagnostic with source context" })
+vim.keymap.set("n", "]dc", yank_diagnostic_context, { desc = "Yank diagnostic with source context" })
 
 vim.api.nvim_create_autocmd("LspAttach", {
-  desc = "Use gh for Rust hover",
+  desc = "Use gh for LSP hover, including servers configured outside AstroLSP",
   callback = function(args)
     local client = vim.lsp.get_client_by_id(args.data.client_id)
-    if client and client.name == "rust-analyzer" then
+    if client and client:supports_method("textDocument/hover", args.buf) then
       vim.keymap.set("n", "gh", vim.lsp.buf.hover, { buffer = args.buf, desc = "Hover symbol details" })
+      if vim.bo[args.buf].filetype == "mojo" then
+        vim.keymap.set("n", "K", vim.lsp.buf.hover, { buffer = args.buf, desc = "Hover symbol details" })
+      end
     end
   end,
 })

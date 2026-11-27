@@ -27,6 +27,10 @@ return {
       "stevearc/conform.nvim",
     },
     opts = {
+      keymaps = {
+        -- Keep K as hover even inside trait lists.
+        signature_help = false,
+      },
       lsp = {
         include_dirs = { "." },
       },

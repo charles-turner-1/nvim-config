@@ -1,3 +1,7 @@
+-- Python tooling uses LSP/DAP and subprocesses, not Neovim's Python plugin host.
+-- Disable provider detection so an incompatible Python on PATH cannot break file loading.
+vim.g.loaded_python3_provider = 0
+
 vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
 
 local lazypath = vim.env.LAZY or vim.fn.stdpath "data" .. "/lazy/lazy.nvim"

@@ -45,19 +45,32 @@ local function test_at_cursor(bufnr)
   if #classes > 0 and classes[#classes]:match "^Test" then return table.concat(classes, "::") end
 end
 
-local function terminal()
+local function terminal(command, root)
   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
     local buf = vim.api.nvim_win_get_buf(win)
     if vim.bo[buf].buftype == "terminal" then
-      vim.api.nvim_set_current_win(win)
-      return buf
+      local job = vim.b[buf].terminal_job_id
+      if job and vim.fn.jobwait({ job }, 0)[1] == -1 then
+        vim.api.nvim_set_current_win(win)
+        vim.fn.chansend(job, command .. "\r")
+        vim.cmd.startinsert()
+        return
+      end
     end
   end
 
   vim.cmd "botright vsplit"
   vim.cmd "vertical resize 80"
-  vim.cmd.terminal()
-  return vim.api.nvim_get_current_buf()
+  vim.cmd.enew()
+  local shell = vim.o.shell
+  local job = vim.fn.termopen({ shell, "-ic", command .. "; exec " .. vim.fn.shellescape(shell) .. " -i" }, {
+    cwd = root,
+  })
+  if job <= 0 then
+    vim.notify("Terminal is unavailable", vim.log.levels.ERROR)
+    return
+  end
+  vim.cmd.startinsert()
 end
 
 function M.run()
@@ -87,23 +100,17 @@ function M.run()
   local command
   if manifest then
     local configured_env = vim.g.pixi_test_environment
-    local env = configured_env or vim.env.PIXI_ENVIRONMENT_NAME
-    local pixi = "pixi run -x " .. (env and "-e " .. vim.fn.shellescape(env) .. " " or "") .. pytest
-    -- An activated Pixi shell already has the selected environment on PATH.
-    command = configured_env and pixi
-      or ('if [ -n "$PIXI_ENVIRONMENT_NAME" ]; then ' .. pytest .. "; else " .. pixi .. "; fi")
+    local active_env = vim.env.PIXI_ENVIRONMENT_NAME
+    if active_env and (not configured_env or configured_env == active_env) then
+      command = pytest
+    else
+      command = "pixi run -x " .. (configured_env and "-e " .. vim.fn.shellescape(configured_env) .. " " or "") .. pytest
+    end
   else
     command = pytest
   end
 
-  local buf = terminal()
-  local job = vim.b[buf].terminal_job_id
-  if not job then
-    vim.notify("Terminal is unavailable", vim.log.levels.ERROR)
-    return
-  end
-  vim.fn.chansend(job, "cd " .. vim.fn.shellescape(root) .. " && " .. command .. "\n")
-  vim.cmd.startinsert()
+  terminal("cd " .. vim.fn.shellescape(root) .. " && " .. command, root)
 end
 
 return M
