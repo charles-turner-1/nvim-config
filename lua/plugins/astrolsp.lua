@@ -6,6 +6,24 @@
 ---@type LazySpec
 return {
   "AstroNvim/astrolsp",
+  config = function(_, opts)
+    local astrolsp = require "astrolsp"
+    local progress = astrolsp.progress
+    astrolsp.progress = function(data)
+      -- JSON null becomes truthy vim.NIL; AstroUI expects text for table.concat.
+      local value = data.params.value
+      if type(value) == "table" then
+        value = vim.deepcopy(value)
+        for _, field in ipairs { "title", "message" } do
+          if value[field] == vim.NIL then value[field] = "" end
+        end
+        if value.percentage == vim.NIL then value.percentage = nil end
+        data = vim.tbl_extend("force", data, { params = vim.tbl_extend("force", data.params, { value = value }) })
+      end
+      return progress(data)
+    end
+    astrolsp.setup(opts)
+  end,
   ---@type AstroLSPOpts
   opts = {
     -- Configuration table of features provided by AstroLSP
